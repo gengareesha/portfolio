@@ -50,6 +50,24 @@ function FallingPetals() {
  }, []);
  return <div className="petal-layer" aria-hidden="true">{petals.map((petal, index) => <span className={`petal-flight${petal.lift ? " petal-flight-lift" : ""}`} key={index} style={{ top: `${petal.top}vh`, left: `${petal.start}vw`, animationDelay: `${petal.delay}s`, animationDuration: `${petal.duration}s`, "--petal-drift": `${petal.drift}vh`, "--petal-travel": `${petal.travel}vw`, "--petal-size": `${petal.size}px`, "--petal-color": petal.color, "--petal-flutter": `${petal.flutter}s` } as React.CSSProperties}><span className={`petal-shape petal-shape-${petal.shape}`}/></span>)}</div>;
 }
+type RestingPetal = { id: number; x: number; y: number; size: number; color: string; drift: number };
+function RestingPetals() {
+ const [petals, setPetals] = useState<RestingPetal[]>([]);
+ useEffect(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const interval = window.setInterval(() => {
+   const candidates = Array.from(document.querySelectorAll<HTMLElement>(".profile-copy p, .avatar, .section-heading, .carousel-project, .timeline-item h3, .skill-row h3, .contact-title"))
+    .filter(element => { const rect = element.getBoundingClientRect(); return rect.width > 25 && rect.top > 0 && rect.top < window.innerHeight - 40; });
+   if (!candidates.length) return;
+   const target = candidates[Math.floor(Math.random() * candidates.length)];
+   const rect = target.getBoundingClientRect();
+   const petal = { id: Date.now(), x: window.scrollX + rect.left + rect.width * (.15 + Math.random() * .7), y: window.scrollY + rect.top, size: 6 + Math.random() * 4, color: ["#fa4f99", "#ff8abc", "#f8bad4"][Math.floor(Math.random() * 3)], drift: 15 + Math.random() * 30 };
+   setPetals(current => [...current.slice(-1), petal]);
+  }, 8500);
+  return () => window.clearInterval(interval);
+ }, []);
+ return <div className="resting-petal-layer" aria-hidden="true">{petals.map(petal => <span key={petal.id} className="resting-petal" style={{ left: petal.x, top: petal.y, width: petal.size, height: petal.size, backgroundColor: petal.color, "--resting-drift": `${petal.drift}px` } as React.CSSProperties} onAnimationEnd={() => setPetals(current => current.filter(item => item.id !== petal.id))}/>)}</div>;
+}
 function Artwork(){return <div className="artwork" aria-hidden="true"><img className="corner cherry" src="/assets/corners/cherry-blossom.png" alt=""/><img className="corner moon" src="/assets/corners/moon-clouds.png" alt=""/><img className="corner metro" src="/assets/corners/metro-city.png" alt=""/><img className="corner launch" src="/assets/corners/starship-launchpad.png" alt=""/></div>}
 function ProjectCarousel() {
  const track = useRef<HTMLDivElement>(null);
@@ -62,7 +80,7 @@ function ProjectCarousel() {
  function syncPage() { const element = track.current; if (element) setPage(Math.round(element.scrollLeft / Math.max(1, element.scrollWidth - element.clientWidth))); }
  return <div className="project-carousel" role="region" aria-label="Projects carousel" aria-roledescription="carousel">
   <div className="carousel-track" ref={track} onScroll={syncPage}>
-   {portfolio.projects.map(project => <a className="carousel-project" key={project.name} href={project.url} aria-label={`Open ${project.name}`}><img src={project.image} alt={`${project.name} project thumbnail`} /></a>)}
+   {portfolio.projects.map(project => <a className="carousel-project" key={project.name} href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.name}`}><img src={project.image} alt={`${project.name} project thumbnail`} /></a>)}
   </div>
   <div className="carousel-controls"><button type="button" onClick={() => move(-1)} disabled={page === 0} aria-label="Previous projects">&#8592;</button><span aria-live="polite">{page + 1} / 2</span><button type="button" onClick={() => move(1)} disabled={page === 1} aria-label="Next projects">&#8594;</button></div>
  </div>;
@@ -78,11 +96,11 @@ function ContactSection() {
  return <section id="contact" className="contact-section"><Heading number="05">CONTACT</Heading>
   <h2 className="contact-title">Let’s <span>Work</span> Together.</h2>
   <p className="contact-intro">Have a project, opportunity or an idea?<br/>I’m open to collaborations, freelance work and full-time roles.</p>
-  {resume?.url ? <a className="resume-button" href={resume.url} download><Download size={22}/> Download My Résumé</a> : <button className="resume-button" type="button" disabled><Download size={22}/> Download My Résumé</button>}
-  <div className="contact-links">{socials.map((contact, index) => contact.url ? <a key={contact.label} href={contact.url}><ContactIcon index={index}/><span>{contact.label}</span><ExternalLink className="contact-arrow" size={17}/></a> : <button key={contact.label} type="button" disabled><ContactIcon index={index}/><span>{contact.label}</span><ExternalLink className="contact-arrow" size={17}/></button>)}</div>
+  {resume?.url ? <a className="resume-button" href={resume.url} target="_blank" rel="noopener noreferrer" download><Download size={22}/> Download My Résumé</a> : <button className="resume-button" type="button" disabled><Download size={22}/> Download My Résumé</button>}
+  <div className="contact-links">{socials.map((contact, index) => contact.url ? <a key={contact.label} href={contact.url} target="_blank" rel="noopener noreferrer"><ContactIcon index={index}/><span>{contact.label}</span><ExternalLink className="contact-arrow" size={17}/></a> : <button key={contact.label} type="button" disabled><ContactIcon index={index}/><span>{contact.label}</span><ExternalLink className="contact-arrow" size={17}/></button>)}</div>
  </section>;
 }
-export default function Home(){return <><Artwork/><Header/><FallingPetals/><main className="content"><section id="profile"><Heading number="01">PROFILE</Heading><div className="profile-layout"><div className="profile-copy">{portfolio.profile.map(p=><ProfileText key={p} text={p}/>)}</div><Portrait/></div></section>
+export default function Home(){return <><Artwork/><Header/><FallingPetals/><RestingPetals/><main className="content"><section id="profile"><Heading number="01">PROFILE</Heading><div className="profile-layout"><div className="profile-copy">{portfolio.profile.map(p=><ProfileText key={p} text={p}/>)}<p><a className="profile-resume-link" href="#contact">Download my résumé <span aria-hidden="true">→</span></a></p></div><Portrait/></div></section>
 <section id="projects"><Heading number="02">PROJECTS</Heading><ProjectCarousel/></section>
 <section id="experience"><Heading number="03">EXPERIENCE</Heading><div className="timeline">{portfolio.experience.map(item=><article className="timeline-item" key={item.role}><div className="experience-title"><h3>{item.role} <span>@ {item.company}</span></h3><time>{item.date}</time></div><ul className="experience-bullets">{item.bullets.map(bullet=><li key={bullet}>{bullet}</li>)}</ul></article>)}</div></section>
 <section id="skills"><Heading number="04">SKILLS</Heading><div className="skills">{Object.entries(portfolio.skills).map(([category,items])=><div className="skill-row" key={category}><h3>{category}</h3><p>{items.join(", ")}</p></div>)}</div></section>

@@ -40,5 +40,11 @@
     "Cloud & DevOps": ["Cloudflare R2", "Vercel", "Docker", "Git", "Linux", "serverless infrastructure"],
     Architecture: ["OAuth", "RBAC", "RLS", "transactional ledgers", "idempotency", "webhooks", "asynchronous processing"]
   },
-  contacts: [ { label: "Email", url: "" }, { label: "GitHub", url: "" }, { label: "LinkedIn", url: "" }, { label: "X / Twitter", url: "" }, { label: "Résumé", url: "" } ]
+  contacts: [
+    { label: "Email", url: "mailto:teeshakhandale@gmail.com" },
+    { label: "GitHub", url: "https://github.com/maybeteesha" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/teesha-khandale-3b9a791b1/" },
+    { label: "X / Twitter", url: "https://x.com/sysAnomaly" },
+    { label: "Résumé", url: "/assets/Teesha_Khandale_Resume.pdf" }
+  ]
 };

@@ -351,3 +351,114 @@ nav { border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
   85% { opacity: .8; transform: translate(calc(var(--petal-travel) * .9), calc(var(--petal-drift) * .68)); }
   100% { opacity: 0; transform: translate(var(--petal-travel), var(--petal-drift)); }
 }
+
+/* Mobile composition follows the portrait-first reference. */
+.moon { display: none; }
+@media (max-width: 600px) {
+  .header-inner, .content { width: min(440px, calc(100% - 48px)); }
+  .header-inner { padding-top: 92px; }
+  .site-header.is-scrolled .header-inner { padding-top: 10px; }
+  .brand { justify-content: center; font-size: clamp(25px, 7.3vw, 35px); line-height: 1.12; padding-bottom: 8px; }
+  nav { padding: 5px 0; border-width: 1px; }
+  .nav-row { gap: 3px; justify-content: space-between; }
+  .nav-row a { font-size: clamp(9px, 2.45vw, 12px); line-height: 1.2; padding: 7px 5px; }
+  .artwork .cherry { display: block; opacity: 1; width: min(84vw, 410px); transform: translate(-2%, -2%); }
+  .content { padding-top: 18px; }
+  #profile { display: flex; flex-direction: column; margin-bottom: 28px; }
+  #profile .profile-layout { display: contents; }
+  #profile .avatar { order: 0; align-self: center; width: clamp(110px, 34vw, 150px); height: auto; margin: 0 0 22px; }
+  #profile .section-heading { order: 1; align-self: flex-start; margin: 0 0 12px; }
+  #profile .profile-copy { order: 2; max-width: none; }
+  .profile-copy p { font-size: 14px; line-height: 1.5; margin-bottom: 12px; }
+  .section-heading { font-size: 13px; padding: 3px 7px; margin-bottom: 12px; }
+  section { margin-bottom: 32px; }
+  .carousel-controls { justify-content: center; margin-top: 10px; }
+  .experience-title { display: block; }
+  .experience-title time { display: block; margin-top: 3px; }
+  .timeline-item h3, .skill-row h3 { font-size: 15px; }
+  .experience-bullets, .skill-row p { font-size: 14px; line-height: 1.6; }
+  .contact-intro { font-size: 14px; }
+  .contact-links a, .contact-links button { font-size: 12px; gap: 6px; padding: 10px 7px; }
+}
+@media (max-width: 360px) {
+  .header-inner, .content { width: calc(100% - 36px); }
+  .nav-row a { font-size: 9px; padding-inline: 4px; }
+}
+
+/* Keep the mobile header in place and group the navigation buttons tightly. */
+@media (max-width: 600px) {
+  .site-header { position: sticky; top: 0; z-index: 5; }
+  .site-header.is-scrolled { background-color: var(--bg); }
+  .site-header.is-scrolled .header-inner { padding-top: 92px; }
+  .nav-row { justify-content: center; gap: 4px; }
+  .nav-row a { flex-shrink: 0; }
+}
+
+@media (max-width: 600px) {
+  .site-header.is-scrolled { background-color: transparent; }
+  .site-header .header-inner { position: relative; isolation: isolate; }
+  .site-header.is-scrolled .header-inner { background-color: transparent; }
+  .site-header.is-scrolled .header-inner::before { content: ""; position: absolute; z-index: -1; top: 92px; right: 0; bottom: 0; left: 0; background: var(--bg); }
+  .nav-row a { font-size: clamp(10px, 2.8vw, 13px); padding: 8px 7px; }
+}
+@media (max-width: 360px) { .nav-row a { font-size: 10px; padding-inline: 4px; } }
+
+/* Mask scrolling content across the full header while retaining the tree. */
+@media (max-width: 600px) {
+  .site-header.is-scrolled {
+    background-color: var(--bg);
+    background-image: url('/assets/corners/cherry-blossom.png');
+    background-repeat: no-repeat;
+    background-size: min(84vw, 410px) auto;
+    background-position: left top;
+  }
+  .site-header.is-scrolled .header-inner::before { content: none; }
+}
+@media (max-width: 600px) {
+  .site-header.is-scrolled { background-position: calc(-1 * min(1.68vw, 8.2px)) calc(-1 * min(1.12vw, 5.47px)); }
+}
+
+/* An occasional petal rests on content before drifting away. */
+.resting-petal-layer { position: absolute; top: 0; left: 0; width: 100%; height: 0; z-index: 7; pointer-events: none; }
+.resting-petal { position: absolute; display: block; clip-path: polygon(25% 0, 75% 0, 75% 25%, 100% 25%, 100% 75%, 75% 75%, 75% 100%, 25% 100%, 25% 75%, 0 75%, 0 25%, 25% 25%); animation: resting-petal-fall 5s ease-in-out forwards; }
+@keyframes resting-petal-fall {
+  0% { opacity: 0; transform: translate(-8px, -24px) rotate(-25deg); }
+  12% { opacity: .9; transform: translate(0, 0) rotate(0); }
+  62% { opacity: .9; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--resting-drift), 90px) rotate(100deg); }
+}
+@media (prefers-reduced-motion: reduce) { .resting-petal-layer { display: none; } }
+.profile-resume-link { color: var(--pink-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.profile-resume-link:hover { color: var(--pink); }
+
+/* Enlarge the portrait without cropping either image. */
+@media (min-width: 1001px) {
+  .profile-layout { grid-template-columns: minmax(0, 1fr) 330px; }
+  .avatar { width: 330px; }
+}
+@media (min-width: 601px) and (max-width: 1000px) {
+  .profile-layout { grid-template-columns: minmax(0, 1fr) 262.5px; }
+  .avatar { width: 262.5px; }
+}
+@media (max-width: 600px) {
+  #profile .avatar { width: clamp(165px, 51vw, 225px); }
+}
+
+.cherry { transform: translate(-2%, -2%) scale(2.25); }
+@media (max-width: 600px) {
+  .artwork .cherry { width: min(126vw, 615px); transform: translate(-2%, -2%); }
+  .site-header.is-scrolled { background-size: min(126vw, 615px) auto; background-position: calc(-1 * min(2.52vw, 12.3px)) calc(-1 * min(1.68vw, 8.2px)); }
+}
+
+.content { background: transparent; }
+.cherry { transform: translate(-2%, -2%) scale(1.125); }
+@media (max-width: 600px) {
+  .artwork .cherry { width: min(63vw, 307.5px); transform: translate(-2%, -2%); }
+  .site-header.is-scrolled { background-size: min(63vw, 307.5px) auto; background-position: calc(-1 * min(1.26vw, 6.15px)) calc(-1 * min(.84vw, 4.1px)); }
+}
+
+.cherry { transform: translate(-2%, -2%) scale(1.5); }
+@media (max-width: 600px) {
+  .artwork .cherry { width: min(84vw, 410px); transform: translate(-2%, -2%); }
+  .site-header.is-scrolled { background-size: min(84vw, 410px) auto; background-position: calc(-1 * min(1.68vw, 8.2px)) calc(-1 * min(1.12vw, 5.47px)); }
+}
